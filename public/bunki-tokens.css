@@ -1,0 +1,121 @@
+/* ==========================================================================
+   BUNKI Design System Tokens
+   Calm neutral paper surfaces (~90%) paired with deep ink navy & #FF6436 brand
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  /* Brand */
+  --bunki-brand-primary: #FF6436;
+  --bunki-brand-hover: #E85023;
+  --bunki-brand-active: #CC3F16;
+  --bunki-brand-ink-text: #171826;
+  --bunki-brand-text-accessible: #B83812;
+  --bunki-brand-subtle: #FFF1EC;
+  --bunki-brand-border: #FFD4C6;
+  --bunki-brand-secondary: #171826;
+
+  /* Surfaces */
+  --surface-app: #FAF8F5;
+  --surface-sidebar: #F3F0EA;
+  --surface-header: #FAF8F5;
+  --surface-elevated: #FFFFFF;
+  --surface-subtle: #EFECE5;
+  --surface-hover: #F6F3ED;
+  --surface-console: #171826;
+
+  /* Text */
+  --text-primary: #171826;
+  --text-secondary: #414558;
+  --text-muted: #585C6E;
+  --text-inverse: #FFFFFF;
+  --text-console: #F3F0EA;
+  --text-console-muted: #A6ACBF;
+
+  /* Borders & Focus */
+  --border-default: #E6E2D9;
+  --border-strong: #C9C2B4;
+  --border-console: #2B2F45;
+  --focus-ring: 0 0 0 3px rgba(255, 100, 54, 0.35);
+
+  /* Status Pills */
+  --status-downloading-fg: #B83812;
+  --status-downloading-bg: #FFF1EC;
+  --status-completed-fg: #126E49;
+  --status-completed-bg: #E9F7F1;
+  --status-paused-fg: #8C5506;
+  --status-paused-bg: #FDF5E6;
+  --status-queued-fg: #4B5063;
+  --status-queued-bg: #EEF0F4;
+  --status-failed-fg: #B42327;
+  --status-failed-bg: #FDECEC;
+
+  /* Typography */
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Layout & Radius */
+  --sidebar-width: 248px;
+  --header-height: 56px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 9999px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(23, 24, 38, 0.05);
+  --shadow-modal: 0 18px 42px rgba(23, 24, 38, 0.2);
+
+  /* Motion */
+  --ease-bunki: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-badge: 180ms;
+  --dur-drawer: 240ms;
+  --dur-progress: 300ms;
+}
+
+[data-theme="dark"] {
+  --bunki-brand-primary: #FF7046;
+  --bunki-brand-hover: #FF845F;
+  --bunki-brand-active: #FF7046;
+  --bunki-brand-ink-text: #12131D;
+  --bunki-brand-text-accessible: #FF8A65;
+  --bunki-brand-subtle: #2E1E1B;
+  --bunki-brand-border: #5E3328;
+  --bunki-brand-secondary: #F5F3EE;
+
+  --surface-app: #12131D;
+  --surface-sidebar: #171925;
+  --surface-header: #171925;
+  --surface-elevated: #1D2030;
+  --surface-subtle: #24273A;
+  --surface-hover: #212436;
+  --surface-console: #0D0E16;
+
+  --text-primary: #F5F3EE;
+  --text-secondary: #C2C6D6;
+  --text-muted: #989EB4;
+  --text-inverse: #FFFFFF;
+  --text-console: #F5F3EE;
+  --text-console-muted: #9AA0B8;
+
+  --border-default: #2A2E42;
+  --border-strong: #3B405A;
+  --border-console: #2A2E42;
+  --focus-ring: 0 0 0 3px rgba(255, 112, 70, 0.34);
+
+  --status-downloading-fg: #FF8A65;
+  --status-downloading-bg: #2E1E1B;
+  --status-completed-fg: #34D399;
+  --status-completed-bg: #162C24;
+  --status-paused-fg: #F5B041;
+  --status-paused-bg: #2D2416;
+  --status-queued-fg: #A4ABC0;
+  --status-queued-bg: #232636;
+  --status-failed-fg: #FCA5A5;
+  --status-failed-bg: #301A1D;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-modal: 0 20px 44px rgba(0, 0, 0, 0.5);
+}

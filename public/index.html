@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="BUNKI — Desktop download manager for multi-platform image search, candidate review, page snapshots, NodeMaven proxy routing, and local SQLite history."
+    />
+    <meta name="theme-color" content="#FAF8F5" />
+    <link rel="icon" type="image/png" href="/assets/bunki-mascot.png" />
+    <title>BUNKI — Image Download Workbench</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/bunki-tokens.css" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div id="sidebarBackdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+      <!-- Sidebar Navigation -->
+      <aside id="appSidebar" class="sidebar" aria-label="Primary navigation">
+        <div class="sidebar-brand">
+          <img
+            src="/assets/bunki-mascot.png"
+            alt="BUNKI mascot"
+            class="brand-mascot"
+            width="30"
+            height="30"
+          />
+          <div class="brand-lockup">
+            <span class="brand-wordmark">BUNKI</span>
+            <span class="brand-tagline">Image downloader</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" role="tablist" aria-orientation="vertical">
+          <button
+            type="button"
+            class="nav-item active"
+            data-view="workspace"
+            aria-selected="true"
+          >
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" x2="12" y1="15" y2="3" />
+            </svg>
+            <span>Downloads</span>
+            <span id="navActiveBadge" class="nav-count mono tabular hidden">0</span>
+          </button>
+
+          <button
+            type="button"
+            class="nav-item"
+            data-view="history"
+            aria-selected="false"
+          >
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M12 7v5l4 2" />
+            </svg>
+            <span>History</span>
+            <span id="navHistoryBadge" class="nav-count mono tabular">0</span>
+          </button>
+
+          <button
+            type="button"
+            class="nav-item"
+            data-view="settings"
+            aria-selected="false"
+          >
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+            </svg>
+            <span>Proxy &amp; Settings</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-storage-note mono">storage/downloads/</div>
+          <div class="sidebar-health-row">
+            <span id="serverDot" class="health-dot"></span>
+            <span id="serverStatus" class="health-text">Checking server...</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace Column -->
+      <div class="workspace-col">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              type="button"
+              id="mobileNavBtn"
+              class="mobile-nav-btn"
+              aria-label="Open navigation"
+              aria-expanded="false"
+              aria-controls="appSidebar"
+            >
+              <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" x2="20" y1="12" y2="12" />
+                <line x1="4" x2="20" y1="6" y2="6" />
+                <line x1="4" x2="20" y1="18" y2="18" />
+              </svg>
+            </button>
+            <div class="topbar-mobile-brand">
+              <img src="/assets/bunki-mascot.png" alt="BUNKI" width="24" height="24" />
+              <span class="brand-wordmark-sm">BUNKI</span>
+            </div>
+            <h1 id="viewTitle" class="topbar-title">Downloads</h1>
+          </div>
+
+          <div class="topbar-actions">
+            <div class="route-toggle" id="routeToggle" role="group" aria-label="Network route">
+              <button type="button" class="route-btn active" data-mode="local">Local</button>
+              <button type="button" class="route-btn" data-mode="proxy" id="proxyRouteBtn">
+                <span id="proxyHeaderDot" class="proxy-indicator"></span>
+                <span>Proxy</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              id="themeToggleBtn"
+              class="icon-btn"
+              title="Switch light or dark theme"
+              aria-label="Toggle color theme"
+            >
+              <svg id="themeIconSun" class="icon hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+              <svg id="themeIconMoon" class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- VIEW 1: WORKSPACE -->
+        <main id="viewWorkspace" class="main-content">
+          <!-- Unified Search & Configuration Surface (All workflow controls directly accessible) -->
+          <section class="command-surface" aria-label="Search and download configuration">
+            <form id="searchForm" class="command-form">
+              <div class="command-input-row">
+                <div class="search-input-shell">
+                  <svg class="search-leading-icon icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <input
+                    type="text"
+                    id="query"
+                    class="command-input"
+                    placeholder="Search images (e.g. MG Comet EV, brutalist facade, product mockup)"
+                    autocomplete="off"
+                    minlength="2"
+                    maxlength="200"
+                    required
+                  />
+                </div>
+                <button type="submit" class="btn-primary command-cta" id="submitBtn">
+                  Search &amp; preview
+                </button>
+              </div>
+
+              <!-- Row 1: Mode, Snapshots & Target Count -->
+              <div class="controls-strip">
+                <div class="control-group">
+                  <span class="control-label">Mode</span>
+                  <div class="segmented-sm" id="downloadModeToggle" role="group" aria-label="Download mode">
+                    <button type="button" class="route-btn active" data-mode="review">Review</button>
+                    <button type="button" class="route-btn" data-mode="auto">Auto</button>
+                  </div>
+                  <label class="inline-switch" title="Capture scrolled search page screenshots instead of downloading images">
+                    <input type="checkbox" id="snapshotMode" />
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span>Snapshots</span>
+                  </label>
+                </div>
+
+                <div class="control-group">
+                  <label for="count" class="control-label" id="countLabelText">URLs to preview</label>
+                  <span id="countLabel" class="mono-pill tabular">5</span>
+                  <input type="range" id="count" class="compact-range" min="1" max="100" value="5" step="1" />
+                  <div class="preset-btns">
+                    <button type="button" data-count="3">3</button>
+                    <button type="button" data-count="5" class="active">5</button>
+                    <button type="button" data-count="9">9</button>
+                    <button type="button" data-count="20">20</button>
+                    <button type="button" data-count="50">50</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Row 2: Platforms & Parallel Downloads directly visible (zero hidden drawers) -->
+              <div class="controls-strip secondary">
+                <div class="control-group platforms-wrap">
+                  <label class="inline-switch" title="Search all 5 engines automatically until target count is reached">
+                    <input type="checkbox" id="autoMode" checked />
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span>Auto all engines</span>
+                  </label>
+                  <div id="platformGrid" class="platform-grid disabled">
+                    <label class="platform-chip"><input type="checkbox" value="bing" checked disabled /> Bing</label>
+                    <label class="platform-chip"><input type="checkbox" value="duckduckgo" checked disabled /> DuckDuckGo</label>
+                    <label class="platform-chip"><input type="checkbox" value="pinterest" checked disabled /> Pinterest</label>
+                    <label class="platform-chip"><input type="checkbox" value="unsplash" checked disabled /> Unsplash</label>
+                    <label class="platform-chip"><input type="checkbox" value="pixabay" checked disabled /> Pixabay</label>
+                  </div>
+                </div>
+
+                <div class="control-group hidden" id="parallelRow">
+                  <label for="parallel" class="control-label">Parallel</label>
+                  <span id="parallelLabel" class="mono-pill tabular">3</span>
+                  <input type="range" id="parallel" class="compact-range sm" min="1" max="5" value="3" step="1" />
+                </div>
+              </div>
+
+              <p class="mode-caption" id="downloadModeHint">
+                Review mode collects image URLs first so you can preview results and download only what you pick.
+              </p>
+            </form>
+          </section>
+
+          <!-- Skeleton Loader -->
+          <div id="workspaceSkeleton" class="queue-container skeleton-box hidden" aria-hidden="true">
+            <div class="skeleton-line lg"></div>
+            <div class="skeleton-line md"></div>
+            <div class="skeleton-line sm"></div>
+          </div>
+
+          <!-- Clean Empty State (No marketing feature pills, actionable starter examples) -->
+          <section id="welcomeView" class="empty-stage">
+            <img
+              src="/assets/bunki-mascot.png"
+              alt="BUNKI"
+              class="mascot-empty"
+              width="76"
+              height="76"
+            />
+            <h2>Start an image search</h2>
+            <p class="empty-desc">
+              Enter keywords above to preview candidate URLs, run parallel Auto downloads, or capture scrolled search snapshots.
+            </p>
+            <div class="starter-prompts" aria-label="Example searches">
+              <button type="button" class="starter-chip" data-query="MG Comet EV">MG Comet EV</button>
+              <button type="button" class="starter-chip" data-query="minimalist desk setup">minimalist desk setup</button>
+              <button type="button" class="starter-chip" data-query="brutalist architecture">brutalist architecture</button>
+            </div>
+          </section>
+
+          <!-- Active / Selected Job Container -->
+          <section id="jobView" class="queue-container hidden" aria-live="polite">
+            <div class="job-top-bar">
+              <div class="job-summary-main">
+                <div class="job-title-line">
+                  <h2 id="jobTitle" class="job-query-title"></h2>
+                  <span id="jobStatusPill"></span>
+                </div>
+                <div id="jobMeta" class="job-meta-row mono tabular"></div>
+              </div>
+
+              <div class="job-actions-bar">
+                <button type="button" id="stopBtn" class="btn-danger-sm hidden">
+                  <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                    <rect width="14" height="14" x="5" y="5" rx="2" />
+                  </svg>
+                  <span>Stop task</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Inline Telemetry & Progress Track (Clean row, zero hero-metric boxes) -->
+            <div class="job-progress-section">
+              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="jobProgressTrack">
+                <div class="progress-fill" id="jobProgressFill"></div>
+              </div>
+              <div class="telemetry-inline mono tabular">
+                <span class="t-pair">Requested: <strong id="statRequested">0</strong></span>
+                <span class="t-sep" aria-hidden="true">/</span>
+                <span class="t-pair">Found URLs: <strong id="statFound">0</strong></span>
+                <span class="t-sep" aria-hidden="true">/</span>
+                <span class="t-pair">Saved: <strong id="statSuccess" class="t-success">0</strong></span>
+                <span class="t-sep" aria-hidden="true">/</span>
+                <span class="t-pair">Failed: <strong id="statFailed" class="t-failed">0</strong></span>
+              </div>
+            </div>
+
+            <!-- Mascot Recovery / Completion Banner -->
+            <div id="feedbackBanner" class="feedback-banner hidden">
+              <img src="/assets/bunki-mascot.png" alt="" class="mascot-inline" width="32" height="32" />
+              <div class="feedback-copy">
+                <strong id="feedbackTitle"></strong>
+                <p id="feedbackMessage"></p>
+              </div>
+            </div>
+
+            <!-- Tabs (Gallery default matches original workflow, Queue & Files for hairline file rows) -->
+            <div class="container-tabs" role="tablist">
+              <button type="button" class="tab active" data-tab="gallery" role="tab">
+                Gallery
+                <span id="tabGalleryCount" class="tab-count mono tabular">0</span>
+              </button>
+              <button type="button" class="tab hidden" data-tab="review" id="reviewTab" role="tab">
+                Review Picks
+                <span id="tabReviewCount" class="tab-count mono tabular">0</span>
+              </button>
+              <button type="button" class="tab" data-tab="files" role="tab">
+                Queue &amp; Files
+                <span id="tabFilesCount" class="tab-count mono tabular">0</span>
+              </button>
+              <button type="button" class="tab" data-tab="logs" role="tab">
+                Activity Log
+                <span id="tabLogsCount" class="tab-count mono tabular">0</span>
+              </button>
+            </div>
+
+            <!-- Tab 1: Gallery -->
+            <div id="tabGallery" class="tab-panel">
+              <div id="gallery" class="gallery"></div>
+            </div>
+
+            <!-- Tab 2: Review Picks -->
+            <div id="tabReview" class="tab-panel hidden">
+              <div class="review-toolbar">
+                <p class="review-intro" id="reviewIntro">Pick images to save locally.</p>
+                <button type="button" id="downloadAllPendingBtn" class="btn-secondary-sm hidden">
+                  <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" x2="12" y1="15" y2="3" />
+                  </svg>
+                  <span>Download all pending</span>
+                </button>
+              </div>
+              <div id="reviewGrid" class="review-grid"></div>
+            </div>
+
+            <!-- Tab 3: Queue & Files List -->
+            <div id="tabFiles" class="tab-panel hidden">
+              <div id="fileRowsList" class="download-rows"></div>
+            </div>
+
+            <!-- Tab 4: Activity Log -->
+            <div id="tabLogs" class="tab-panel hidden">
+              <div class="console-wrap">
+                <div class="console-header">
+                  <span class="mono">SSE Event Log</span>
+                  <button type="button" id="copyLogsBtn" class="console-copy-btn">Copy</button>
+                </div>
+                <div id="logPanel" class="log-panel mono"></div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <!-- VIEW 2: HISTORY -->
+        <section id="viewHistory" class="main-content hidden" aria-label="Download history">
+          <div class="history-summary-line mono tabular">
+            <span>Sessions: <strong id="histStatTotal">0</strong></span>
+            <span>Saved: <strong id="histStatSaved" class="t-success">0</strong></span>
+            <span>Active / Review: <strong id="histStatActive">0</strong></span>
+            <span>Failed items: <strong id="histStatFailed" class="t-failed">0</strong></span>
+          </div>
+
+          <div class="queue-container">
+            <div class="history-toolbar">
+              <div class="search-input-shell sm-search">
+                <svg class="search-leading-icon icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input
+                  type="search"
+                  id="historySearch"
+                  class="command-input sm"
+                  placeholder="Filter sessions by search query"
+                />
+              </div>
+
+              <div class="segmented-sm" id="historyFilterGroup" role="group" aria-label="Filter history status">
+                <button type="button" class="route-btn active" data-filter="all">All</button>
+                <button type="button" class="route-btn" data-filter="completed">Completed</button>
+                <button type="button" class="route-btn" data-filter="awaiting_review">Awaiting review</button>
+                <button type="button" class="route-btn" data-filter="failed">Failed / Stopped</button>
+              </div>
+            </div>
+
+            <div id="historyList" class="download-rows"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: PROXY & SETTINGS (Strictly Real Config Inspection) -->
+        <section id="viewSettings" class="main-content hidden" aria-label="Proxy and server settings">
+          <div class="queue-container settings-surface">
+            <div class="settings-section">
+              <div class="settings-head">
+                <div>
+                  <h2>NodeMaven Rotating Proxy</h2>
+                  <p class="field-hint">
+                    Per-platform sticky residential sessions resolved from <code class="mono">.env</code>.
+                  </p>
+                </div>
+                <span id="settingsProxyPill" class="status-pill queued">Checking</span>
+              </div>
+
+              <dl id="proxyConfigList" class="config-dl">
+                <dt>Auth mode</dt>
+                <dd id="cfgProxyMode" class="mono">Not checked</dd>
+                <dt>Gateway</dt>
+                <dd id="cfgProxyGateway" class="mono">gate.nodemaven.com:8080</dd>
+                <dt>Filter tier</dt>
+                <dd id="cfgProxyFilter" class="mono">medium</dd>
+                <dt>Country target</dt>
+                <dd id="cfgProxyCountry" class="mono">auto</dd>
+                <dt>Rotate per platform</dt>
+                <dd id="cfgProxyRotate" class="mono">enabled</dd>
+              </dl>
+
+              <div id="proxyEnvNote" class="inline-notice hidden"></div>
+              <div id="proxyDocsLinks" class="proxy-docs-links"></div>
+            </div>
+
+            <div class="settings-section">
+              <h2>Server Runtime &amp; Storage</h2>
+              <p class="field-hint">
+                Configured via environment variables in <code class="mono">server/config.js</code> and <code class="mono">.env</code>.
+              </p>
+
+              <dl class="config-dl">
+                <dt>Supported platforms</dt>
+                <dd id="cfgPlatforms" class="mono">Bing, DuckDuckGo, Pinterest, Unsplash, Pixabay</dd>
+                <dt>Max parallel jobs</dt>
+                <dd id="cfgMaxParallelJobs" class="mono tabular">3</dd>
+                <dt>Max downloads per job</dt>
+                <dd id="cfgMaxDownloadConc" class="mono tabular">5</dd>
+                <dt>Storage directory</dt>
+                <dd class="mono">storage/downloads/&lt;jobId&gt;/</dd>
+                <dt>SQLite database</dt>
+                <dd class="mono">data/dashboard.sqlite</dd>
+              </dl>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Image / Snapshot Lightbox Modal -->
+    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="lightbox-dialog">
+        <div class="lightbox-header">
+          <div class="lightbox-title-group">
+            <span id="lightboxPlatform" class="platform-pill"></span>
+            <span id="lightboxFilename" class="lightbox-filename mono"></span>
+          </div>
+          <div class="lightbox-actions">
+            <a id="lightboxOpen" class="btn-secondary-sm" href="#" target="_blank" rel="noopener">
+              <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 3h6v6" />
+                <path d="M10 14 21 3" />
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              </svg>
+              <span>Open original</span>
+            </a>
+            <button type="button" id="lightboxClose" class="icon-btn" aria-label="Close preview">
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="lightbox-stage">
+          <img
+            id="lightboxImg"
+            src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+            alt="Image preview"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
