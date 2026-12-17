@@ -38,21 +38,21 @@ Automated image collection breaks quickly when scrapers rely on static HTTP clie
 ## Pipeline
 
 ```mermaid
-flowchart TB
-    UI["Bunki Web Workbench<br/>Query · Engines · Review / Auto / Snapshots · Local / Proxy"] --> API["POST /api/jobs<br/>Validate & Enqueue Job (pumpQueue max 3)"]
-    API --> NET{Network Route}
-    NET -->|Local IP| BR["Headless Chromium Pool<br/>Viewport 1400x900 · Web UA"]
-    NET -->|Proxy Mode| NM["NodeMaven Session Manager<br/>API / Env Auth · Sticky -sid- · ipinfo.io"]
+flowchart LR
+    UI["Bunki UI<br/>Query · Engines · Mode"] --> API["POST /api/jobs<br/>Queue max 3"]
+    API --> NET{Network}
+    NET -->|Local IP| BR["Puppeteer Chromium<br/>1400x900"]
+    NET -->|Proxy Mode| NM["NodeMaven Session<br/>Sticky SID · ipinfo.io"]
     NM --> BR
-    BR --> COL["searchPlatform() Adapters<br/>Bing · DDG · Pinterest · Unsplash · Pixabay"]
-    COL --> MODE{Job Mode}
-    MODE -->|Review| REV["Store Candidates (awaiting_review)<br/>Proxy Preview & POST /api/jobs/:id/download"]
-    MODE -->|Auto| DL["createPagePool (1-5 Workers)<br/>fetch / goto · 3x Retry · SHA-256 Dedup"]
-    MODE -->|Snapshots| SNP["captureScrollSnapshots()<br/>Up to 10 PNG Panels / Platform"]
-    REV --> DISK["storage/downloads/<jobId>/ + SQLite WAL"]
+    BR --> COL["5 Image Adapters<br/>Bing · DDG · Pin · Unsp · Pix"]
+    COL --> MODE{Mode}
+    MODE -->|Review| REV["Candidate Preview<br/>Pick & Download"]
+    MODE -->|Auto| DL["1-5 Page Workers<br/>Retry · SHA-256 Dedup"]
+    MODE -->|Snapshots| SNP["Scroll Captures<br/>Up to 10 PNGs"]
+    REV --> DISK["storage/downloads/<br/>+ SQLite WAL"]
     DL --> DISK
     SNP --> DISK
-    DISK --> SSE["Live SSE Stream (/api/jobs/:id/stream)<br/>Gallery · Queue & Files · Lightbox · Activity Log"]
+    DISK --> SSE["Live SSE Stream<br/>Gallery · Queue · Logs"]
 ```
 
 ### Execution Flow (`server/jobRunner.js` & `server/downloader.js`)
